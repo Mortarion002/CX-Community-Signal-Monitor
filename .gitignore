@@ -10,7 +10,3 @@ credentials.json
 .DS_Store
 Thumbs.db
 
-# screenshots (add your own)
-screenshots/*.png
-screenshots/*.jpg
-!screenshots/.gitkeep
