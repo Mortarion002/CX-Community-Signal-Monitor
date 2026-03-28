@@ -1,0 +1,16 @@
+# credentials — never commit these
+.env
+*.env
+credentials.json
+
+# n8n local data
+.n8n/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# screenshots (add your own)
+screenshots/*.png
+screenshots/*.jpg
+!screenshots/.gitkeep

@@ -1,0 +1,492 @@
+{
+  "name": "CX Community Signal Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -288,
+        -16
+      ],
+      "id": "16c6385f-5ddc-473f-baa5-1aad16ed9d47",
+      "name": "Schedule Trigger",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/SaaS/search.json?q=NPS+CSAT+customer+feedback+churn&sort=new&limit=25&t=day",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-cx-monitor/1.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        -208
+      ],
+      "id": "9906d5e6-2d57-4c81-a1e5-e2f4fbf75941",
+      "name": " Fetch r/SaaS"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/CustomerSuccess/search.json?q=NPS+CSAT+customer+feedback+churn&sort=new&limit=25&t=day",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-cx-monitor/1.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        -16
+      ],
+      "id": "664ae324-781a-4130-aa77-82dfba8eb245",
+      "name": "Fetch r/CustomerSuccess"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/entrepreneur/search.json?q=NPS+CSAT+customer+feedback+churn&sort=new&limit=25&t=day",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-cx-monitor/1.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        208
+      ],
+      "id": "da7d6286-11ca-4576-bf7e-58bf4dab1ea5",
+      "name": "Fetch r/entrepreneur"
+    },
+    {
+      "parameters": {
+        "jsCode": "const posts = items[0].json.data.children;\n\nreturn posts.map(post => ({\n  json: {\n    id: post.data.id,\n    title: post.data.title,\n    body: post.data.selftext,\n    url: `https://reddit.com${post.data.permalink}`,\n    subreddit: post.data.subreddit,\n    score: post.data.score,\n    created_utc: post.data.created_utc,\n    author: post.data.author\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -208
+      ],
+      "id": "eff6b904-25e2-424a-aeda-40bc5a7814fa",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const posts = items[0].json.data.children;\n\nreturn posts.map(post => ({\n  json: {\n    id: post.data.id,\n    title: post.data.title,\n    body: post.data.selftext,\n    url: `https://reddit.com${post.data.permalink}`,\n    subreddit: post.data.subreddit,\n    score: post.data.score,\n    created_utc: post.data.created_utc,\n    author: post.data.author\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -16
+      ],
+      "id": "377721c4-bdf7-4412-aa02-0bd6f957a48d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const posts = items[0].json.data.children;\n\nreturn posts.map(post => ({\n  json: {\n    id: post.data.id,\n    title: post.data.title,\n    body: post.data.selftext,\n    url: `https://reddit.com${post.data.permalink}`,\n    subreddit: post.data.subreddit,\n    score: post.data.score,\n    created_utc: post.data.created_utc,\n    author: post.data.author\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        208
+      ],
+      "id": "032e4497-fb34-4c6f-a8ee-c7f9472fa7e6",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        384,
+        -32
+      ],
+      "id": "8ac1c7a8-6402-469f-a7c0-9452ed7f5997",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = [\n  'nps', 'csat', 'ces', 'net promoter',\n  'customer feedback', 'customer satisfaction',\n  'feedback tool', 'survey tool', 'churn',\n  'customer effort', 'typeform', 'delighted',\n  'medallia', 'customer success', 'onboarding survey'\n];\nreturn items.filter(item => {\n  const title = (item.json.title || '').toLowerCase();\n  const body = (item.json.body || '').toLowerCase();\n  const text = title + ' ' + body;\n  \n  return keywords.some(kw => text.includes(kw));\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -16
+      ],
+      "id": "433e95e8-1d5c-4973-b609-8fec7b94974b",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Title: {{ $json.title }}\nBody: {{ $json.body }}\nSubreddit: {{ $json.subreddit }}\nURL: {{ $json.url }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a B2B SaaS market analyst. Analyze this Reddit post about customer experience tools.\n\nReturn ONLY a valid JSON object with no markdown or explanation:\n{\n  \"title\": \"echo the exact title back here\",\n  \"subreddit\": \"echo the subreddit back here\",\n  \"url\": \"echo the url back here\",\n  \"pain_point\": \"one sentence describing the core problem\",\n  \"intent\": \"buying | venting | learning | comparing\",\n  \"urgency\": \"high | medium | low\",\n  \"tool_mentioned\": \"tool name or null\",\n  \"elvan_angle\": \"one sentence on how Elvan CX suite could solve this\",\n  \"score\": 7\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1040,
+        -16
+      ],
+      "id": "0595e659-90de-4536-9f96-eb529c15e58c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        352
+      ],
+      "id": "c01c1352-e69e-494a-8b0d-bccac06c67ac",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xfR18rAYiQgLbllW",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        480
+      ],
+      "id": "bd0e3cdd-09c9-40d8-8c99-7bda2ca05406",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "MhLqldQcIuG02QmJ",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const raw = item.json.text || item.json.output || '';\n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  \n  let parsed;\n  try {\n    parsed = JSON.parse(cleaned);\n  } catch(e) {\n    parsed = { error: 'parse failed', raw: raw };\n  }\n  \n  return {\n    json: {\n      title: parsed.title || 'No title',\n      subreddit: parsed.subreddit || '',\n      url: parsed.url || null,\n      pain_point: parsed.pain_point || '',\n      intent: parsed.intent || '',\n      urgency: parsed.urgency || '',\n      tool_mentioned: parsed.tool_mentioned || '',\n      elvan_angle: parsed.elvan_angle || '',\n      score: parsed.score || 0\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        -16
+      ],
+      "id": "5888c154-e41b-4156-9dbc-a0a97b3def30",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "maxItems": 2
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -16
+      ],
+      "id": "394e6de9-c659-497f-ae56-163376b254b6",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "83934ed3902542169bbdb5896f922a05?v=6a7471b7446141c2a26e015862c77957",
+          "mode": "id"
+        },
+        "title": "={{ $json.title }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Subreddit|rich_text",
+              "textContent": "={{ $json.subreddit }}"
+            },
+            {
+              "key": "Pain Point|rich_text",
+              "textContent": "={{ $json.pain_point }}"
+            },
+            {
+              "key": "Intent|select",
+              "selectValue": "={{ $json.intent }}"
+            },
+            {
+              "key": "Urgency|select",
+              "selectValue": "={{ $json.urgency }}"
+            },
+            {
+              "key": "Tool Mentioned|rich_text",
+              "textContent": "={{ $json.tool_mentioned }}"
+            },
+            {
+              "key": "Elvan Angle|rich_text",
+              "textContent": "={{ $json.elvan_angle }}"
+            },
+            {
+              "key": "Score|number",
+              "numberValue": "={{ $json.score }}"
+            },
+            {
+              "key": "URL|url",
+              "urlValue": "={{ $json.url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1888,
+        -16
+      ],
+      "id": "3d00f40a-b183-4fc4-a8f7-891f29fa0f7b",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "cy8UZ8oPJomPdz39",
+          "name": "Notion account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch r/CustomerSuccess",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": " Fetch r/SaaS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch r/entrepreneur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    " Fetch r/SaaS": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch r/CustomerSuccess": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch r/entrepreneur": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "299d0b78-2980-423c-86d1-7b9d1b98999b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3239562929d800eee27023025437ac50ed8f205d8b85b329eaaefff653c6e256"
+  },
+  "id": "SrcG2zb7Bhlk313a",
+  "tags": []
+}
